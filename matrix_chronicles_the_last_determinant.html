@@ -1,0 +1,3403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MATRIX CHRONICLES – THE LAST DETERMINANT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <style>
+    /* =========================================================
+       MATRIX CHRONICLES – THE LAST DETERMINANT
+       Fantasy Anime JRPG UI Theme (Dark Blue, Gold, Purple, Cyan)
+       ========================================================= */
+    :root {
+      --bg-void: #070b19;
+      --bg-navy: #0e1630;
+      --bg-panel: rgba(14, 22, 48, 0.88);
+      --bg-panel-solid: #111b3a;
+      --border-gold: rgba(244, 201, 93, 0.48);
+      --border-cyan: rgba(56, 226, 255, 0.42);
+      --gold: #f4c95d;
+      --gold-bright: #ffe699;
+      --cyan: #38e2ff;
+      --purple: #9d5cff;
+      --purple-dark: #4c2499;
+      --crimson: #ff4769;
+      --emerald: #2ee59d;
+      --text-main: #f2f5ff;
+      --text-muted: #9eb0d6;
+      --font-display: 'Cinzel', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-glow: 0 10px 35px rgba(0, 0, 0, 0.65), 0 0 22px rgba(56, 226, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 18%, #182552 0%, var(--bg-void) 76%);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    #app {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Global Top HUD */
+    .glass-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 52px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(7, 11, 25, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-crest {
+      color: var(--cyan);
+      font-size: 1.25rem;
+      text-shadow: 0 0 10px var(--cyan);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-badge {
+      background: rgba(244, 201, 93, 0.14);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-cyan);
+      background: rgba(56, 226, 255, 0.1);
+      color: var(--text-main);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(56, 226, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      width: 100%;
+      padding: 14px;
+      animation: fadeInScreen 0.28s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes fadeInScreen {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Main Menu */
+    .menu-container {
+      max-width: 640px;
+      width: 100%;
+      text-align: center;
+      padding: 24px 20px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-emblem {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emblem-ring {
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--gold);
+      transform: rotate(45deg);
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(244, 201, 93, 0.35);
+      animation: pulseRotate 10s linear infinite;
+    }
+
+    @keyframes pulseRotate {
+      0% { transform: rotate(45deg) scale(1); }
+      50% { transform: rotate(225deg) scale(1.06); }
+      100% { transform: rotate(405deg) scale(1); }
+    }
+
+    .emblem-core {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--cyan);
+      text-shadow: 0 0 12px var(--cyan);
+    }
+
+    .subtitle-tag {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .game-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 5vw, 2.55rem);
+      font-weight: 900;
+      background: linear-gradient(180deg, #fff6d6 0%, var(--gold) 65%, #b88428 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+      line-height: 1.15;
+    }
+
+    .game-subtitle {
+      font-family: var(--font-display);
+      font-size: clamp(0.92rem, 2.5vw, 1.18rem);
+      color: #d6c5ff;
+      letter-spacing: 3.5px;
+      margin-bottom: 18px;
+    }
+
+    .player-profile-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(7, 11, 25, 0.7);
+      border: 1px solid var(--border-cyan);
+      border-radius: 999px;
+      padding: 6px 14px;
+      margin: 0 auto 18px;
+      max-width: 440px;
+    }
+
+    .player-profile-strip label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .player-profile-strip input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed var(--gold);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9rem;
+      width: 120px;
+      text-align: center;
+      outline: none;
+    }
+
+    .checkpoint-pill {
+      background: rgba(157, 92, 255, 0.25);
+      border: 1px solid var(--purple);
+      color: #e4d4ff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .full-span {
+      grid-column: span 2;
+    }
+
+    /* RPG Buttons */
+    .rpg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(180deg, rgba(30, 44, 88, 0.92) 0%, rgba(16, 24, 52, 0.96) 100%);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .rpg-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      box-shadow: 0 6px 18px rgba(244, 201, 93, 0.25);
+    }
+
+    .rpg-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .rpg-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .rpg-btn.primary {
+      background: linear-gradient(135deg, #d99b26 0%, #f4c95d 50%, #c98618 100%);
+      color: #140f02;
+      border-color: #fff0b8;
+    }
+
+    .rpg-btn.accent {
+      background: linear-gradient(135deg, #5d2ec9 0%, #9d5cff 100%);
+      border-color: #d3b8ff;
+      color: #ffffff;
+    }
+
+    .rpg-btn.danger {
+      background: linear-gradient(135deg, #a81c38 0%, #ff4769 100%);
+      border-color: #ff9eb0;
+    }
+
+    .rpg-btn.ghost {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .rpg-btn.small {
+      padding: 8px 13px;
+      font-size: 0.8rem;
+    }
+
+    /* Panels */
+    .panel-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-glow);
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+
+    .wide-panel {
+      max-width: 900px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(244, 201, 93, 0.25);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-header h2 {
+      font-family: var(--font-display);
+      color: var(--gold);
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+    }
+
+    .close-screen-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-gold);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--gold);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .panel-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    /* Stage Grid */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .stage-card {
+      background: rgba(9, 15, 34, 0.88);
+      border: 1px solid var(--border-cyan);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stage-card.locked {
+      opacity: 0.5;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .stage-card.cleared {
+      border-color: var(--emerald);
+    }
+
+    .stage-card h3 {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .stage-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    /* Objectives */
+    .objectives-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .objectives-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(8, 13, 30, 0.78);
+      border: 1px solid rgba(56, 226, 255, 0.22);
+      padding: 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .obj-num {
+      background: var(--purple);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Material Tabs */
+    .material-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mat-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-cyan);
+      background: rgba(14, 22, 48, 0.8);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .mat-tab.active {
+      background: var(--cyan);
+      color: #051024;
+      border-color: #fff;
+    }
+
+    .material-body {
+      background: rgba(7, 11, 25, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      line-height: 1.65;
+      font-size: 0.92rem;
+    }
+
+    .material-body h3 {
+      color: var(--gold);
+      font-family: var(--font-display);
+      margin-bottom: 8px;
+    }
+
+    .formula-box {
+      background: rgba(157, 92, 255, 0.16);
+      border-left: 3px solid var(--purple);
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      border-radius: 0 8px 8px 0;
+      white-space: pre-line;
+    }
+
+    /* Story Dialogue */
+    .story-stage {
+      max-width: 720px;
+      width: 100%;
+      background: var(--bg-panel);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .story-portrait-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .story-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--purple-dark), #182b5c);
+      border: 2px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .story-speaker {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--gold);
+    }
+
+    .story-chapter {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .story-text {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      min-height: 76px;
+      color: var(--text-main);
+    }
+
+    .story-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* =========================================================
+       BATTLE SCREEN (PORTRAIT & LANDSCAPE ADAPTIVE)
+       ========================================================= */
+    #screen-battle {
+      padding: 8px;
+      justify-content: flex-start;
+    }
+
+    .battle-layout {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: calc(100vh - 68px);
+    }
+
+    .battle-top-hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+    }
+
+    .combatant-hud {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .combatant-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      gap: 4px;
+    }
+
+    .combatant-name {
+      color: var(--gold-bright);
+      font-family: var(--font-display);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .combo-badge {
+      background: rgba(56, 226, 255, 0.2);
+      color: var(--cyan);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .phase-badge {
+      background: rgba(255, 71, 105, 0.25);
+      color: #ff9eb0;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      flex-shrink: 0;
+    }
+
+    .hp-bar-track, .energy-bar-track {
+      position: relative;
+      height: 17px;
+      background: rgba(0, 0, 0, 0.65);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .energy-bar-track {
+      height: 12px;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .player-fill {
+      background: linear-gradient(90deg, #16a34a, #2ee59d);
+    }
+
+    .enemy-fill {
+      background: linear-gradient(90deg, #b91c1c, #ff4769);
+    }
+
+    .energy-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #38e2ff);
+      transition: width 0.3s ease;
+    }
+
+    .hp-text, .energy-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .enemy-intent {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: flex-end;
+    }
+
+    .buff-strip {
+      display: flex;
+      gap: 4px;
+      min-height: 16px;
+    }
+
+    .buff-pill {
+      font-size: 0.66rem;
+      background: rgba(56, 226, 255, 0.22);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      padding: 0 6px;
+      border-radius: 4px;
+    }
+
+    .battle-center-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .stage-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    .timer-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #182552 0%, #090e21 100%);
+      border: 2px solid var(--cyan);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(56, 226, 255, 0.3);
+    }
+
+    .timer-ring.danger {
+      border-color: var(--crimson);
+      box-shadow: 0 0 16px rgba(255, 71, 105, 0.65);
+      animation: pulseTimer 0.6s infinite alternate;
+    }
+
+    @keyframes pulseTimer {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .timer-label {
+      font-size: 0.54rem;
+      color: var(--text-muted);
+    }
+
+    .timer-value {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* Phaser Arena */
+    .arena-viewport {
+      height: 210px;
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-cyan);
+      background: #080d20;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .arena-viewport canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    /* Control Deck */
+    .battle-control-deck {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .tactical-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .skill-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .skill-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(16, 26, 58, 0.92);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .skill-btn.active-skill {
+      border-color: var(--gold);
+      background: rgba(244, 201, 93, 0.2);
+      box-shadow: 0 0 12px rgba(244, 201, 93, 0.3);
+    }
+
+    .skill-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .sk-icon { font-size: 1rem; }
+    .sk-name { font-size: 0.68rem; font-weight: 700; text-align: center; }
+    .sk-cost { font-size: 0.62rem; font-family: var(--font-mono); color: var(--cyan); }
+
+    .hint-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hint-counter {
+      font-size: 0.76rem;
+      color: var(--gold-bright);
+      margin-right: 2px;
+    }
+
+    .hint-btn {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--purple);
+      background: rgba(157, 92, 255, 0.2);
+      color: #f0e6ff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hint-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Question Console */
+    .question-console {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .question-display {
+      background: rgba(6, 10, 24, 0.84);
+      border: 1px solid rgba(56, 226, 255, 0.25);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+
+    .q-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(56, 226, 255, 0.16);
+      color: var(--cyan);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .q-skill-tag {
+      font-size: 0.7rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .q-prompt {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    /* Matrix Bracket Rendering */
+    .matrices-container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      margin: 4px 0;
+    }
+
+    .matrix-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .matrix-label {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 0.9rem;
+    }
+
+    .matrix-box {
+      display: inline-grid;
+      gap: 4px 10px;
+      padding: 5px 10px;
+      border-left: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+      border-radius: 6px;
+      background: rgba(56, 226, 255, 0.06);
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .matrix-op-symbol {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--purple);
+    }
+
+    .hint-banner {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: rgba(244, 201, 93, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    /* Answer Zone */
+    .answer-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .answer-mode-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      padding: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      background: rgba(56, 226, 255, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .option-card {
+      background: rgba(17, 27, 58, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      min-height: 54px;
+    }
+
+    .option-card:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(34, 50, 102, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .option-card.eliminated {
+      opacity: 0.2;
+      pointer-events: none;
+      text-decoration: line-through;
+    }
+
+    .matrix-input-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      background: rgba(6, 10, 24, 0.78);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .matrix-entry-grid {
+      display: inline-grid;
+      gap: 6px;
+      padding: 6px 10px;
+      border-left: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+      border-radius: 6px;
+    }
+
+    .matrix-cell-input {
+      width: 54px;
+      height: 38px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border-cyan);
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .matrix-cell-input:focus {
+      border-color: var(--gold);
+      background: rgba(244, 201, 93, 0.18);
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(4, 7, 18, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .feedback-card {
+      max-width: 520px;
+      width: 100%;
+      background: var(--bg-panel-solid);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      text-align: center;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .feedback-status {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .feedback-status.correct { color: var(--emerald); }
+    .feedback-status.wrong { color: var(--crimson); }
+
+    .feedback-summary {
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .feedback-explanation {
+      text-align: left;
+      background: rgba(7, 11, 25, 0.88);
+      border: 1px solid rgba(56, 226, 255, 0.25);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      margin-bottom: 16px;
+      font-family: var(--font-mono);
+      white-space: pre-line;
+    }
+
+    /* Practice, Reflection, Settings & Result */
+    .practice-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .rpg-select, .reflection-form textarea {
+      background: rgba(7, 11, 25, 0.92);
+      border: 1px solid var(--border-cyan);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+    }
+
+    .practice-stats {
+      margin-left: auto;
+      font-size: 0.85rem;
+      color: var(--gold-bright);
+    }
+
+    .practice-box {
+      background: rgba(7, 11, 25, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .reflection-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .saved-notice {
+      color: var(--emerald);
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .setting-row input[type="range"] {
+      accent-color: var(--gold);
+      width: 100%;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .danger-zone {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .small-muted {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Result Screen */
+    .result-card {
+      text-align: center;
+    }
+
+    .result-banner {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .result-banner.victory { color: var(--gold); text-shadow: 0 0 18px rgba(244, 201, 93, 0.5); }
+    .result-banner.defeat { color: var(--crimson); }
+
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: rgba(7, 11, 25, 0.82);
+      border: 1px solid var(--border-cyan);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .reward-box {
+      background: rgba(46, 229, 157, 0.12);
+      border: 1px solid var(--emerald);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.86rem;
+      color: #b8ffdf;
+      margin-bottom: 16px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Responsive Media Queries */
+    @media (max-width: 768px) {
+      .question-console {
+        grid-template-columns: 1fr;
+      }
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+      .full-span {
+        grid-column: span 1;
+      }
+    }
+
+    @media (orientation: landscape) and (min-width: 820px) {
+      .arena-viewport {
+        height: 240px;
+      }
+      .stats-summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD Bar -->
+    <header id="global-hud" class="glass-bar">
+      <div class="hud-left">
+        <span class="brand-crest">◈</span>
+        <span class="brand-title">MATRIX CHRONICLES</span>
+      </div>
+      <div class="hud-right">
+        <span id="hud-score" class="hud-badge">PTS: 0</span>
+        <button id="btn-mute-global" class="icon-btn" title="Mute / Unmute Audio" aria-label="Toggle Audio">🔊</button>
+        <button id="btn-home-global" class="icon-btn hidden" title="Kembali ke Menu Utama" aria-label="Menu Utama">⌂</button>
+      </div>
+    </header>
+
+    <!-- MAIN MENU SCREEN -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-container">
+        <div class="hero-emblem">
+          <div class="emblem-ring"></div>
+          <div class="emblem-core">det(M)</div>
+        </div>
+        <p class="subtitle-tag">ARCANE ALGEBRA JRPG</p>
+        <h1 class="game-title">MATRIX CHRONICLES</h1>
+        <h2 class="game-subtitle">THE LAST DETERMINANT</h2>
+
+        <div class="player-profile-strip">
+          <label for="input-player-name">GUARDIAN:</label>
+          <input type="text" id="input-player-name" maxlength="18" placeholder="Nama Guardian..." value="Aether" />
+          <span id="checkpoint-indicator" class="checkpoint-pill">Checkpoint: Stage 1</span>
+        </div>
+
+        <nav class="menu-grid">
+          <button id="btn-new-game" class="rpg-btn primary">
+            <span class="btn-icon">⚔️</span>
+            <span class="btn-text">NEW GAME</span>
+          </button>
+          <button id="btn-continue" class="rpg-btn accent">
+            <span class="btn-icon">🔮</span>
+            <span class="btn-text">CONTINUE</span>
+          </button>
+          <button id="btn-objectives" class="rpg-btn">
+            <span class="btn-icon">🎯</span>
+            <span class="btn-text">TUJUAN PEMBELAJARAN</span>
+          </button>
+          <button id="btn-material" class="rpg-btn">
+            <span class="btn-icon">📜</span>
+            <span class="btn-text">MATERI</span>
+          </button>
+          <button id="btn-practice" class="rpg-btn">
+            <span class="btn-icon">🧪</span>
+            <span class="btn-text">LATIHAN SOAL</span>
+          </button>
+          <button id="btn-reflection" class="rpg-btn">
+            <span class="btn-icon">🪞</span>
+            <span class="btn-text">REFLEKSI</span>
+          </button>
+          <button id="btn-settings" class="rpg-btn full-span">
+            <span class="btn-icon">⚙️</span>
+            <span class="btn-text">SETTINGS</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- STAGE SELECT SCREEN -->
+    <section id="screen-stages" class="screen">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <h2>PETA MATRIX REALM</h2>
+          <button class="close-screen-btn" data-target="screen-menu">✕</button>
+        </div>
+        <p class="panel-desc">Pilih stage yang telah terbuka untuk memulihkan pecahan Matrix Core.</p>
+        <div id="stage-list" class="stage-grid"></div>
+      </div>
+    </section>
+
+    <!-- STORY / CUTSCENE SCREEN -->
+    <section id="screen-story" class="screen">
+      <div class="story-stage">
+        <div class="story-portrait-box">
+          <div id="story-avatar" class="story-avatar">🛡️</div>
+          <span id="story-speaker" class="story-speaker">GUARDIAN</span>
+        </div>
+        <div class="story-dialogue-box">
+          <div id="story-chapter" class="story-chapter">STAGE 1</div>
+          <p id="story-text" class="story-text"></p>
+          <div class="story-actions">
+            <button id="btn-story-skip" class="rpg-btn small ghost">Lewati</button>
+            <button id="btn-story-next" class="rpg-btn small primary">Lanjut ▸</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BATTLE SCREEN -->
+    <section id="screen-battle" class="screen">
+      <div class="battle-layout">
+        <div class="battle-top-hud">
+          <div class="combatant-hud player-hud">
+            <div class="combatant-meta">
+              <span id="battle-player-name" class="combatant-name">GUARDIAN</span>
+              <span id="battle-combo-badge" class="combo-badge">COMBO x1.00</span>
+            </div>
+            <div class="hp-bar-track">
+              <div id="player-hp-fill" class="hp-bar-fill player-fill" style="width: 100%"></div>
+              <span id="player-hp-text" class="hp-text">1000 / 1000</span>
+            </div>
+            <div class="energy-bar-track">
+              <div id="player-energy-fill" class="energy-bar-fill" style="width: 50%"></div>
+              <span id="player-energy-text" class="energy-text">EN: 50 / 100</span>
+            </div>
+            <div id="player-buffs" class="buff-strip"></div>
+          </div>
+
+          <div class="battle-center-info">
+            <div id="battle-stage-label" class="stage-tag">STAGE 1</div>
+            <div class="timer-ring" id="timer-box">
+              <span class="timer-label">WAKTU</span>
+              <span id="battle-timer" class="timer-value">30</span>
+            </div>
+          </div>
+
+          <div class="combatant-hud enemy-hud">
+            <div class="combatant-meta">
+              <span id="battle-enemy-name" class="combatant-name">MATRIX SLIME</span>
+              <span id="battle-enemy-phase" class="phase-badge">FASE 1</span>
+            </div>
+            <div class="hp-bar-track">
+              <div id="enemy-hp-fill" class="hp-bar-fill enemy-fill" style="width: 100%"></div>
+              <span id="enemy-hp-text" class="hp-text">320 / 320</span>
+            </div>
+            <div class="enemy-intent">
+              <span>ATK: <strong id="enemy-atk-text">120</strong></span>
+              <span>•</span>
+              <span id="enemy-topic-text">Penjumlahan Matriks</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="phaser-container" class="arena-viewport"></div>
+
+        <div class="battle-control-deck">
+          <div class="tactical-toolbar">
+            <div class="skill-bar" id="skill-buttons">
+              <button class="skill-btn active-skill" data-skill="strike">
+                <span class="sk-icon">⚔️</span>
+                <span class="sk-name">Matrix Strike</span>
+                <span class="sk-cost">0 EN</span>
+              </button>
+              <button class="skill-btn" data-skill="burst">
+                <span class="sk-icon">💥</span>
+                <span class="sk-name">Determinant Burst</span>
+                <span class="sk-cost">50 EN</span>
+              </button>
+              <button class="skill-btn" data-skill="shield">
+                <span class="sk-icon">🛡️</span>
+                <span class="sk-name">Calc Shield</span>
+                <span class="sk-cost">30 EN</span>
+              </button>
+              <button class="skill-btn" data-skill="time">
+                <span class="sk-icon">⏳</span>
+                <span class="sk-name">Time Accel</span>
+                <span class="sk-cost">25 EN</span>
+              </button>
+            </div>
+
+            <div class="hint-bar">
+              <span class="hint-counter">Bantuan: <strong id="hints-left">3</strong>/3</span>
+              <button id="btn-hint-clue" class="hint-btn">💡 Clue</button>
+              <button id="btn-hint-formula" class="hint-btn">📐 Rumus</button>
+              <button id="btn-hint-elim" class="hint-btn">✂️ Eliminasi</button>
+            </div>
+          </div>
+
+          <div class="question-console">
+            <div class="question-display">
+              <div class="q-header">
+                <span id="q-type-badge" class="q-badge">PENJUMLAHAN MATRIKS</span>
+                <span id="q-skill-indicator" class="q-skill-tag">Serangan: Matrix Strike (1.0× DMG)</span>
+              </div>
+              <div id="q-prompt-text" class="q-prompt">Tentukan hasil operasi matriks berikut:</div>
+              <div id="q-matrices-view" class="matrices-container"></div>
+              <div id="q-hint-banner" class="hint-banner hidden"></div>
+            </div>
+
+            <div class="answer-zone">
+              <div class="answer-mode-tabs">
+                <button id="tab-choice-mode" class="mode-tab active">Pilihan Ganda</button>
+                <button id="tab-input-mode" class="mode-tab">Input Matriks</button>
+              </div>
+
+              <div id="choice-options-grid" class="options-grid"></div>
+
+              <div id="matrix-input-area" class="matrix-input-wrapper hidden">
+                <div id="matrix-input-grid" class="matrix-entry-grid"></div>
+                <button id="btn-submit-matrix" class="rpg-btn primary small">SERANG DENGAN JAWABAN ⚔️</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Turn Feedback Modal -->
+      <div id="feedback-overlay" class="modal-backdrop hidden">
+        <div class="feedback-card">
+          <div id="feedback-status" class="feedback-status correct">SERANGAN BERHASIL!</div>
+          <p id="feedback-summary" class="feedback-summary"></p>
+          <div id="feedback-explanation" class="feedback-explanation"></div>
+          <button id="btn-next-turn" class="rpg-btn primary">LANJUTKAN PERTARUNGAN ▸</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TUJUAN PEMBELAJARAN SCREEN -->
+    <section id="screen-objectives" class="screen">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>TUJUAN PEMBELAJARAN</h2>
+          <button class="close-screen-btn" data-target="screen-menu">✕</button>
+        </div>
+        <p class="panel-desc">Setelah menyelesaikan petualangan di <strong>Matrix Chronicles</strong>, Guardian diharapkan mampu:</p>
+        <ul class="objectives-list">
+          <li><span class="obj-num">01</span> Memahami konsep operasi <strong>penjumlahan matriks</strong> berdasarkan kesamaan ordo dan elemen seletak.</li>
+          <li><span class="obj-num">02</span> Memahami konsep operasi <strong>pengurangan matriks</strong> secara teliti, termasuk bilangan negatif.</li>
+          <li><span class="obj-num">03</span> Memahami syarat dan aturan operasi <strong>perkalian matriks</strong> (baris dikali kolom).</li>
+          <li><span class="obj-num">04</span> Menghitung hasil operasi matriks ordo 2×2 maupun 3×3 secara cepat dan akurat.</li>
+          <li><span class="obj-num">05</span> Menerapkan strategi penyelesaian masalah matematika secara adaptif melalui gameplay Turn-Based RPG.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- MATERI SCREEN -->
+    <section id="screen-material" class="screen">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <h2>KODEX ILMU MATRIKS</h2>
+          <button class="close-screen-btn" data-target="screen-menu">✕</button>
+        </div>
+        <div class="material-tabs">
+          <button class="mat-tab active" data-mat="intro">Pengertian & Ordo</button>
+          <button class="mat-tab" data-mat="add">Penjumlahan</button>
+          <button class="mat-tab" data-mat="sub">Pengurangan</button>
+          <button class="mat-tab" data-mat="mul">Perkalian</button>
+        </div>
+        <div id="material-content" class="material-body"></div>
+      </div>
+    </section>
+
+    <!-- LATIHAN SOAL SCREEN -->
+    <section id="screen-practice" class="screen">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <h2>ARENA LATIHAN TANPA BATAS</h2>
+          <button class="close-screen-btn" data-target="screen-menu">✕</button>
+        </div>
+        <div class="practice-controls">
+          <select id="practice-topic" class="rpg-select">
+            <option value="add">Penjumlahan Matriks</option>
+            <option value="sub">Pengurangan Matriks</option>
+            <option value="mul">Perkalian Matriks</option>
+            <option value="mixed">Campuran Semua Operasi</option>
+          </select>
+          <select id="practice-diff" class="rpg-select">
+            <option value="easy">Easy (2×2 Kecil)</option>
+            <option value="normal">Normal (2×2 Menengah)</option>
+            <option value="hard">Hard (3×3)</option>
+          </select>
+          <button id="btn-practice-new" class="rpg-btn primary small">Soal Baru</button>
+          <div class="practice-stats">
+            Skor: <strong id="practice-score">0</strong> | Benar: <strong id="practice-correct">0</strong>/<strong id="practice-total">0</strong>
+          </div>
+        </div>
+        <div class="practice-box">
+          <div id="practice-prompt" class="q-prompt"></div>
+          <div id="practice-matrices" class="matrices-container"></div>
+          <div id="practice-options" class="options-grid"></div>
+          <div id="practice-explanation" class="feedback-explanation hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REFLEKSI SCREEN -->
+    <section id="screen-reflection" class="screen">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>REFLEKSI GUARDIAN</h2>
+          <button class="close-screen-btn" data-target="screen-menu">✕</button>
+        </div>
+        <p class="panel-desc">Catat pengalaman belajarmu setelah bertualang di Matrix Realm.</p>
+        <form id="reflection-form" class="reflection-form">
+          <div class="form-group">
+            <label for="ref-q1">1. Apa yang telah kamu pelajari dari permainan ini?</label>
+            <textarea id="ref-q1" rows="2" placeholder="Tuliskan pemahaman barumu tentang operasi matriks..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="ref-q2">2. Materi mana yang paling mudah dikuasai?</label>
+            <select id="ref-q2" class="rpg-select">
+              <option value="Penjumlahan Matriks">Penjumlahan Matriks</option>
+              <option value="Pengurangan Matriks">Pengurangan Matriks</option>
+              <option value="Perkalian Matriks">Perkalian Matriks</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ref-q3">3. Materi mana yang paling sulit menurutmu?</label>
+            <select id="ref-q3" class="rpg-select">
+              <option value="Perkalian Matriks">Perkalian Matriks</option>
+              <option value="Pengurangan Matriks">Pengurangan Matriks</option>
+              <option value="Penjumlahan Matriks">Penjumlahan Matriks</option>
+              <option value="Matriks Ordo 3x3">Matriks Ordo 3×3</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ref-q4">4. Bagaimana strategi kamu dalam menyelesaikan soal dengan batas waktu?</label>
+            <textarea id="ref-q4" rows="2" placeholder="Contoh: Menghitung elemen per baris dan memanfaatkan eliminasi..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="ref-q5">5. Apakah permainan ini membantu pemahaman materi matriks?</label>
+            <select id="ref-q5" class="rpg-select">
+              <option value="Sangat Membantu">Sangat Membantu</option>
+              <option value="Membantu">Membantu</option>
+              <option value="Cukup Membantu">Cukup Membantu</option>
+            </select>
+          </div>
+          <button type="submit" class="rpg-btn primary">SIMPAN REFLEKSI</button>
+          <p id="ref-saved-msg" class="saved-notice hidden">✓ Refleksi berhasil disimpan ke catatan Guardian!</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- SETTINGS SCREEN -->
+    <section id="screen-settings" class="screen">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>PENGATURAN SISTEM</h2>
+          <button class="close-screen-btn" data-target="screen-menu">✕</button>
+        </div>
+        <div class="settings-list">
+          <div class="setting-row">
+            <label for="set-bgm-vol">Volume Musik (BGM): <span id="val-bgm">60%</span></label>
+            <input type="range" id="set-bgm-vol" min="0" max="100" value="60" />
+          </div>
+          <div class="setting-row">
+            <label for="set-sfx-vol">Volume Efek Suara (SFX): <span id="val-sfx">80%</span></label>
+            <input type="range" id="set-sfx-vol" min="0" max="100" value="80" />
+          </div>
+          <div class="setting-row">
+            <label for="set-gfx">Kualitas Grafis & Partikel</label>
+            <select id="set-gfx" class="rpg-select">
+              <option value="high">High (Efek Penuh & Partikel)</option>
+              <option value="low">Low (Hemat Baterai / Ringan)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="set-lang">Bahasa Antarmuka</label>
+            <select id="set-lang" class="rpg-select">
+              <option value="id">Bahasa Indonesia</option>
+              <option value="en">English (Beta)</option>
+            </select>
+          </div>
+          <hr class="divider" />
+          <div class="setting-row danger-zone">
+            <div>
+              <strong>Reset Progres Permainan</strong>
+              <p class="small-muted">Hapus seluruh checkpoint, skor, dan refleksi dari browser ini.</p>
+            </div>
+            <button id="btn-reset-progress" class="rpg-btn danger small">RESET DATA</button>
+          </div>
+          <p id="reset-status-msg" class="saved-notice hidden"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="screen-result" class="screen">
+      <div class="panel-card result-card">
+        <div id="result-banner" class="result-banner victory">STAGE CLEARED!</div>
+        <h2 id="result-title" class="result-title">Matrix Core Dipulihkan</h2>
+        <p id="result-subtitle" class="panel-desc"></p>
+
+        <div class="stats-summary-grid">
+          <div class="stat-box">
+            <span class="stat-label">TOTAL SKOR</span>
+            <span id="res-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">JAWABAN BENAR</span>
+            <span id="res-correct" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">AKURASI</span>
+            <span id="res-accuracy" class="stat-val">0%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BANTUAN DIPAKAI</span>
+            <span id="res-hints" class="stat-val">0</span>
+          </div>
+        </div>
+
+        <div id="result-reward-box" class="reward-box"></div>
+
+        <div class="result-actions">
+          <button id="btn-result-primary" class="rpg-btn primary">STAGE BERIKUTNYA ▸</button>
+          <button id="btn-result-retry" class="rpg-btn accent">ULANGI STAGE ↻</button>
+          <button id="btn-result-menu" class="rpg-btn">MENU UTAMA</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. WEB AUDIO API PROCEDURAL SYNTHESIZER (BGM & SFX)
+       ========================================================= */
+    class ArcaneAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.bgmGain = null;
+        this.sfxGain = null;
+        this.bgmVolume = 0.6;
+        this.sfxVolume = 0.8;
+        this.isMuted = false;
+        this.currentTrack = null;
+        this.bgmTimer = null;
+        this.stepIndex = 0;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+            this.bgmGain = this.ctx.createGain();
+            this.sfxGain = this.ctx.createGain();
+            this.bgmGain.connect(this.ctx.destination);
+            this.sfxGain.connect(this.ctx.destination);
+            this.applyVolumes();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          console.warn("Web Audio unavailable:", err);
+        }
+      }
+
+      setVolumes(bgmPct, sfxPct) {
+        this.bgmVolume = Math.max(0, Math.min(1, bgmPct / 100));
+        this.sfxVolume = Math.max(0, Math.min(1, sfxPct / 100));
+        this.applyVolumes();
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        this.applyVolumes();
+        return this.isMuted;
+      }
+
+      applyVolumes() {
+        if (!this.bgmGain || !this.sfxGain) return;
+        this.bgmGain.gain.value = this.isMuted ? 0 : this.bgmVolume * 0.2;
+        this.sfxGain.gain.value = this.isMuted ? 0 : this.sfxVolume * 0.42;
+      }
+
+      playTone(freq, duration, type = "sine", targetGain = null, delay = 0) {
+        if (!this.ctx || this.isMuted) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const env = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
+        env.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(env);
+        env.connect(targetGain || this.sfxGain);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playBGM(trackName) {
+        if (this.currentTrack === trackName && this.bgmTimer) return;
+        this.stopBGM();
+        this.currentTrack = trackName;
+        this.stepIndex = 0;
+
+        const tracks = {
+          menu: { tempo: 420, wave: "triangle", notes: [261.63, 329.63, 392.0, 493.88, 523.25, 493.88, 392.0, 329.63] },
+          explore: { tempo: 360, wave: "sine", notes: [293.66, 349.23, 440.0, 523.25, 440.0, 392.0, 349.23, 329.63] },
+          battle: { tempo: 225, wave: "sawtooth", notes: [146.83, 146.83, 174.61, 220.0, 196.0, 174.61, 164.81, 130.81] },
+          boss: { tempo: 185, wave: "sawtooth", notes: [110.0, 116.54, 130.81, 110.0, 164.81, 155.56, 146.83, 98.0] }
+        };
+
+        const cfg = tracks[trackName] || tracks.menu;
+        this.bgmTimer = setInterval(() => {
+          if (!this.ctx || this.ctx.state !== "running" || this.isMuted) return;
+          const note = cfg.notes[this.stepIndex % cfg.notes.length];
+          this.playTone(note, (cfg.tempo / 1000) * 0.9, cfg.wave, this.bgmGain, 0);
+          if (this.stepIndex % 2 === 0) {
+            this.playTone(note / 2, (cfg.tempo / 1000) * 1.1, "sine", this.bgmGain, 0);
+          }
+          this.stepIndex++;
+        }, cfg.tempo);
+      }
+
+      stopBGM() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+        this.currentTrack = null;
+      }
+
+      playAttack() {
+        this.init();
+        this.playTone(520, 0.09, "sawtooth", this.sfxGain, 0);
+        this.playTone(780, 0.14, "square", this.sfxGain, 0.06);
+      }
+
+      playSkill() {
+        this.init();
+        [440, 554.37, 659.25, 880].forEach((f, idx) => {
+          this.playTone(f, 0.22, "triangle", this.sfxGain, idx * 0.05);
+        });
+      }
+
+      playCorrect() {
+        this.init();
+        this.playTone(523.25, 0.12, "triangle", this.sfxGain, 0);
+        this.playTone(659.25, 0.12, "triangle", this.sfxGain, 0.09);
+        this.playTone(783.99, 0.22, "triangle", this.sfxGain, 0.18);
+      }
+
+      playWrong() {
+        this.init();
+        this.playTone(210, 0.18, "sawtooth", this.sfxGain, 0);
+        this.playTone(155, 0.28, "sawtooth", this.sfxGain, 0.12);
+      }
+
+      playVictory() {
+        this.init();
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          this.playTone(n, 0.28, "triangle", this.sfxGain, i * 0.12);
+        });
+      }
+
+      playDefeat() {
+        this.init();
+        [392.0, 349.23, 311.13, 261.63].forEach((n, i) => {
+          this.playTone(n, 0.32, "sawtooth", this.sfxGain, i * 0.16);
+        });
+      }
+    }
+
+    /* =========================================================
+       2. DYNAMIC MATRIX QUESTION GENERATOR & VALIDATOR
+       ========================================================= */
+    const MatrixEngine = {
+      randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      },
+
+      createMatrix(rows, cols, minVal, maxVal) {
+        return Array.from({ length: rows }, () =>
+          Array.from({ length: cols }, () => this.randInt(minVal, maxVal))
+        );
+      },
+
+      cloneMatrix(m) {
+        return m.map(row => [...row]);
+      },
+
+      addMatrices(A, B) {
+        return A.map((row, r) => row.map((val, c) => val + B[r][c]));
+      },
+
+      subMatrices(A, B) {
+        return A.map((row, r) => row.map((val, c) => val - B[r][c]));
+      },
+
+      mulMatrices(A, B) {
+        const rowsA = A.length;
+        const colsA = A[0].length;
+        const colsB = B[0].length;
+        const res = Array.from({ length: rowsA }, () => Array(colsB).fill(0));
+        for (let i = 0; i < rowsA; i++) {
+          for (let j = 0; j < colsB; j++) {
+            let sum = 0;
+            for (let k = 0; k < colsA; k++) {
+              sum += A[i][k] * B[k][j];
+            }
+            res[i][j] = sum;
+          }
+        }
+        return res;
+      },
+
+      matricesEqual(A, B) {
+        if (!A || !B || A.length !== B.length || A[0].length !== B[0].length) return false;
+        for (let r = 0; r < A.length; r++) {
+          for (let c = 0; c < A[0].length; c++) {
+            if (Number(A[r][c]) !== Number(B[r][c])) return false;
+          }
+        }
+        return true;
+      },
+
+      formatMatrixText(M) {
+        return M.map(row => `[ ${row.join("  ")} ]`).join("\n");
+      },
+
+      renderMatrixHTML(M, label = "") {
+        const cols = M[0].length;
+        const cells = M.flat().map(v => `<span>${v}</span>`).join("");
+        return `
+          <div class="matrix-wrap">
+            ${label ? `<span class="matrix-label">${label} =</span>` : ""}
+            <div class="matrix-box" style="grid-template-columns: repeat(${cols}, minmax(22px, auto));">
+              ${cells}
+            </div>
+          </div>
+        `;
+      },
+
+      generateDistractors(correctMatrix) {
+        const distractors = [];
+        const seen = new Set([JSON.stringify(correctMatrix)]);
+        const rows = correctMatrix.length;
+        const cols = correctMatrix[0].length;
+
+        let attempts = 0;
+        while (distractors.length < 3 && attempts < 70) {
+          attempts++;
+          const candidate = this.cloneMatrix(correctMatrix);
+          const r = this.randInt(0, rows - 1);
+          const c = this.randInt(0, cols - 1);
+          const delta = [-3, -2, -1, 1, 2, 3, 4][this.randInt(0, 6)];
+          candidate[r][c] += delta;
+
+          if (attempts % 2 === 0 && rows > 1 && cols > 1) {
+            const r2 = this.randInt(0, rows - 1);
+            const c2 = this.randInt(0, cols - 1);
+            candidate[r2][c2] -= delta;
+          }
+
+          const key = JSON.stringify(candidate);
+          if (!seen.has(key)) {
+            seen.add(key);
+            distractors.push(candidate);
+          }
+        }
+        return distractors;
+      },
+
+      shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      },
+
+      generateQuestion(topic = "add", difficulty = "easy") {
+        let resolvedTopic = topic;
+        if (topic === "mixed" || topic === "boss") {
+          const pool = ["add", "sub", "mul"];
+          resolvedTopic = pool[this.randInt(0, pool.length - 1)];
+        }
+
+        if (difficulty === "boss") {
+          const A = this.createMatrix(2, 2, -2, 5);
+          const B = this.createMatrix(2, 2, -2, 5);
+          const C = this.createMatrix(2, 2, -3, 6);
+          const useMulCombo = Math.random() < 0.55;
+
+          if (useMulCombo) {
+            const prod = this.mulMatrices(A, B);
+            const ans = this.addMatrices(prod, C);
+            return {
+              topic: "boss",
+              topicLabel: "BOSS: KOMBINASI (A × B) + C",
+              prompt: "Hitung hasil operasi matriks bertingkat: (A × B) + C",
+              matricesHTML:
+                this.renderMatrixHTML(A, "A") +
+                `<span class="matrix-op-symbol">×</span>` +
+                this.renderMatrixHTML(B, "B") +
+                `<span class="matrix-op-symbol">+</span>` +
+                this.renderMatrixHTML(C, "C"),
+              answer: ans,
+              options: this.shuffle([ans, ...this.generateDistractors(ans)]),
+              clue: `1. Hitung A × B terlebih dahulu:\n${this.formatMatrixText(prod)}\n2. Jumlahkan tiap elemennya dengan C.`,
+              formula: "(AB + C)ᵢⱼ = (Σ Aᵢₖ·Bₖⱼ) + Cᵢⱼ",
+              explanation: `Langkah 1 (A × B):\n${this.formatMatrixText(prod)}\n\nLangkah 2 ((A × B) + C):\n${this.formatMatrixText(ans)}`
+            };
+          } else {
+            const sumAB = this.addMatrices(A, B);
+            const ans = this.subMatrices(sumAB, C);
+            return {
+              topic: "boss",
+              topicLabel: "BOSS: KOMBINASI (A + B) − C",
+              prompt: "Hitung hasil operasi matriks bertingkat: (A + B) − C",
+              matricesHTML:
+                this.renderMatrixHTML(A, "A") +
+                `<span class="matrix-op-symbol">+</span>` +
+                this.renderMatrixHTML(B, "B") +
+                `<span class="matrix-op-symbol">−</span>` +
+                this.renderMatrixHTML(C, "C"),
+              answer: ans,
+              options: this.shuffle([ans, ...this.generateDistractors(ans)]),
+              clue: `1. Jumlahkan A + B:\n${this.formatMatrixText(sumAB)}\n2. Kurangkan dengan C secara seletak.`,
+              formula: "((A + B) − C)ᵢⱼ = Aᵢⱼ + Bᵢⱼ − Cᵢⱼ",
+              explanation: `Langkah 1 (A + B):\n${this.formatMatrixText(sumAB)}\n\nLangkah 2 ((A + B) − C):\n${this.formatMatrixText(ans)}`
+            };
+          }
+        }
+
+        let size = difficulty === "hard" ? 3 : 2;
+        let minVal = difficulty === "easy" ? 1 : -5;
+        let maxVal = difficulty === "easy" ? 6 : difficulty === "hard" ? 7 : 11;
+
+        if (resolvedTopic === "mul") {
+          minVal = difficulty === "easy" ? 0 : -3;
+          maxVal = difficulty === "easy" ? 4 : 5;
+        }
+
+        const A = this.createMatrix(size, size, minVal, maxVal);
+        const B = this.createMatrix(size, size, minVal, maxVal);
+        let ans, topicLabel, prompt, opSymbol, clue, formula, explanation;
+
+        if (resolvedTopic === "add") {
+          ans = this.addMatrices(A, B);
+          topicLabel = `PENJUMLAHAN MATRIKS (${size}×${size})`;
+          prompt = "Tentukan hasil dari A + B:";
+          opSymbol = "+";
+          clue = `Jumlahkan elemen seletak! Baris 1 kolom 1: (${A[0][0]}) + (${B[0][0]}) = ${ans[0][0]}.`;
+          formula = "Cᵢⱼ = Aᵢⱼ + Bᵢⱼ";
+          explanation = A.map((row, r) =>
+            `Baris ${r + 1}: ` + row.map((v, c) => `(${v} + ${B[r][c]} = ${ans[r][c]})`).join(", ")
+          ).join("\n") + `\n\nHasil:\n${this.formatMatrixText(ans)}`;
+        } else if (resolvedTopic === "sub") {
+          ans = this.subMatrices(A, B);
+          topicLabel = `PENGURANGAN MATRIKS (${size}×${size})`;
+          prompt = "Tentukan hasil dari A − B:";
+          opSymbol = "−";
+          clue = `Kurangkan elemen A dengan B yang seletak! Baris 1 kolom 1: (${A[0][0]}) − (${B[0][0]}) = ${ans[0][0]}.`;
+          formula = "Cᵢⱼ = Aᵢⱼ − Bᵢⱼ";
+          explanation = A.map((row, r) =>
+            `Baris ${r + 1}: ` + row.map((v, c) => `(${v} − ${B[r][c]} = ${ans[r][c]})`).join(", ")
+          ).join("\n") + `\n\nHasil:\n${this.formatMatrixText(ans)}`;
+        } else {
+          ans = this.mulMatrices(A, B);
+          topicLabel = `PERKALIAN MATRIKS (${size}×${size})`;
+          prompt = "Tentukan hasil dari A × B:";
+          opSymbol = "×";
+          const calc00 = A[0].map((v, k) => `(${v}×${B[k][0]})`).join(" + ");
+          clue = `Baris A × Kolom B! Elemen (1,1): ${calc00} = ${ans[0][0]}.`;
+          formula = "Cᵢⱼ = Σ Aᵢₖ · Bₖⱼ (Baris ke-i dikali Kolom ke-j)";
+          const lines = [];
+          for (let i = 0; i < size; i++) {
+            for (let j = 0; j < size; j++) {
+              const expr = A[i].map((v, k) => `${v}·${B[k][j]}`).join(" + ");
+              lines.push(`C[${i + 1},${j + 1}] = ${expr} = ${ans[i][j]}`);
+            }
+          }
+          explanation = lines.join("\n") + `\n\nHasil:\n${this.formatMatrixText(ans)}`;
+        }
+
+        return {
+          topic: resolvedTopic,
+          topicLabel,
+          prompt,
+          matricesHTML:
+            this.renderMatrixHTML(A, "A") +
+            `<span class="matrix-op-symbol">${opSymbol}</span>` +
+            this.renderMatrixHTML(B, "B"),
+          answer: ans,
+          options: this.shuffle([ans, ...this.generateDistractors(ans)]),
+          clue,
+          formula,
+          explanation
+        };
+      }
+    };
+
+    /* =========================================================
+       3. PHASER 3 BATTLE ARENA SCENE
+       ========================================================= */
+    class BattleArenaScene extends Phaser.Scene {
+      constructor() {
+        super({ key: "BattleArenaScene" });
+        this.playerContainer = null;
+        this.enemyContainer = null;
+        this.bgGraphics = null;
+        this.currentTheme = "forest";
+        this.currentMonsterType = "slime";
+        this.gfxQuality = "high";
+      }
+
+      create() {
+        const { width, height } = this.scale;
+        this.bgGraphics = this.add.graphics();
+        this.drawArenaBackground(width, height, this.currentTheme);
+        this.buildPlayerSprite(width * 0.24, height * 0.64);
+        this.buildMonsterSprite(width * 0.76, height * 0.62, this.currentMonsterType);
+
+        this.scale.on("resize", (gameSize) => {
+          this.handleResize(gameSize.width, gameSize.height);
+        });
+      }
+
+      handleResize(width, height) {
+        if (!width || !height) return;
+        this.drawArenaBackground(width, height, this.currentTheme);
+        if (this.playerContainer) this.playerContainer.setPosition(width * 0.24, height * 0.64);
+        if (this.enemyContainer) this.enemyContainer.setPosition(width * 0.76, height * 0.62);
+      }
+
+      configureStage(theme, monsterType, gfxQuality = "high") {
+        this.currentTheme = theme;
+        this.currentMonsterType = monsterType;
+        this.gfxQuality = gfxQuality;
+        if (!this.scene.isActive()) return;
+        const { width, height } = this.scale;
+        this.drawArenaBackground(width, height, theme);
+        this.buildMonsterSprite(width * 0.76, height * 0.62, monsterType);
+      }
+
+      drawArenaBackground(w, h, theme) {
+        if (!this.bgGraphics) return;
+        this.bgGraphics.clear();
+
+        const palettes = {
+          forest: { top: 0x091c24, bottom: 0x12382c, floor: 0x1b4d3e, grid: 0x2ee59d },
+          ruins: { top: 0x141329, bottom: 0x262147, floor: 0x362f63, grid: 0x9d5cff },
+          abyss: { top: 0x1b0b24, bottom: 0x361142, floor: 0x4d185e, grid: 0xff4769 },
+          sanctuary: { top: 0x1c1709, bottom: 0x3b2e12, floor: 0x54421a, grid: 0xf4c95d },
+          core: { top: 0x060b1f, bottom: 0x17123b, floor: 0x24195c, grid: 0x38e2ff }
+        };
+        const pal = palettes[theme] || palettes.forest;
+
+        this.bgGraphics.fillGradientStyle(pal.top, pal.top, pal.bottom, pal.bottom, 1);
+        this.bgGraphics.fillRect(0, 0, w, h);
+        this.bgGraphics.fillStyle(pal.grid, 0.12);
+        this.bgGraphics.fillEllipse(w * 0.5, h * 0.72, w * 0.85, h * 0.42);
+        this.bgGraphics.fillStyle(pal.floor, 0.75);
+        this.bgGraphics.fillRect(0, h * 0.72, w, h * 0.28);
+
+        this.bgGraphics.lineStyle(1, pal.grid, 0.28);
+        for (let i = 1; i <= 4; i++) {
+          const y = h * 0.72 + (h * 0.28 * i) / 4;
+          this.bgGraphics.lineBetween(0, y, w, y);
+        }
+      }
+
+      buildPlayerSprite(x, y) {
+        if (this.playerContainer) this.playerContainer.destroy();
+        this.playerContainer = this.add.container(x, y);
+
+        const g = this.add.graphics();
+        g.fillStyle(0x000000, 0.45);
+        g.fillEllipse(0, 44, 70, 18);
+        g.fillStyle(0x3b1d7a, 1);
+        g.fillTriangle(-24, -18, 20, -18, -32, 38);
+        g.fillStyle(0x1e3a8a, 1);
+        g.fillRoundedRect(-16, -22, 32, 46, 8);
+        g.lineStyle(2, 0xf4c95d, 1);
+        g.strokeRoundedRect(-16, -22, 32, 46, 8);
+        g.fillStyle(0x38e2ff, 1);
+        g.fillCircle(0, -4, 5);
+        g.fillStyle(0xfde68a, 1);
+        g.fillCircle(0, -34, 13);
+        g.fillStyle(0x0f172a, 1);
+        g.fillRect(-10, -38, 20, 6);
+        g.fillStyle(0x38e2ff, 1);
+        g.fillRect(-7, -36, 14, 3);
+        g.fillStyle(0x38e2ff, 0.9);
+        g.fillTriangle(20, 12, 26, 12, 46, -42);
+        g.fillStyle(0xf4c95d, 1);
+        g.fillRect(15, 10, 16, 5);
+
+        this.playerContainer.add(g);
+        this.tweens.add({
+          targets: this.playerContainer,
+          y: y - 6,
+          duration: 1100,
+          ease: "Sine.easeInOut",
+          yoyo: true,
+          repeat: -1
+        });
+      }
+
+      buildMonsterSprite(x, y, type) {
+        if (this.enemyContainer) this.enemyContainer.destroy();
+        this.enemyContainer = this.add.container(x, y);
+
+        const g = this.add.graphics();
+        g.fillStyle(0x000000, 0.5);
+        g.fillEllipse(0, 46, 88, 22);
+
+        if (type === "slime") {
+          g.fillStyle(0x10b981, 0.92);
+          g.fillEllipse(0, 10, 76, 58);
+          g.fillStyle(0x064e3b, 1);
+          g.fillCircle(-14, 8, 5);
+          g.fillCircle(14, 8, 5);
+        } else if (type === "wraith") {
+          g.fillStyle(0x6d28d9, 0.92);
+          g.fillTriangle(0, -48, -36, 38, 36, 38);
+          g.lineStyle(2, 0xc4b5fd, 0.9);
+          g.strokeTriangle(0, -48, -36, 38, 36, 38);
+          g.fillStyle(0xff4769, 1);
+          g.fillCircle(-10, -8, 5);
+          g.fillCircle(10, -8, 5);
+        } else if (type === "golem") {
+          g.fillStyle(0x475569, 1);
+          g.fillRoundedRect(-34, -38, 68, 76, 10);
+          g.lineStyle(3, 0xf59e0b, 1);
+          g.strokeRoundedRect(-34, -38, 68, 76, 10);
+          g.fillStyle(0xf59e0b, 1);
+          g.fillCircle(0, 10, 11);
+        } else if (type === "chaos") {
+          g.fillStyle(0x991b1b, 1);
+          g.fillCircle(0, -4, 38);
+          g.lineStyle(3, 0xf4c95d, 1);
+          g.strokeCircle(0, -4, 44);
+          g.fillStyle(0x38e2ff, 1);
+          g.fillTriangle(0, -24, -14, 8, 14, 8);
+        } else {
+          g.fillStyle(0x090d16, 1);
+          g.fillCircle(0, -8, 44);
+          g.lineStyle(3, 0xff4769, 1);
+          g.strokeCircle(0, -8, 48);
+          g.lineStyle(2, 0x38e2ff, 0.9);
+          g.strokeRect(-38, -46, 76, 76);
+          g.fillStyle(0xff4769, 1);
+          g.fillCircle(0, -8, 14);
+          g.fillStyle(0xffffff, 1);
+          g.fillCircle(0, -8, 5);
+        }
+
+        this.enemyContainer.add(g);
+        this.enemyContainer.setScale(0.2);
+        this.enemyContainer.setAlpha(0);
+        this.tweens.add({
+          targets: this.enemyContainer,
+          scale: 1,
+          alpha: 1,
+          duration: 420,
+          ease: "Back.easeOut",
+          onComplete: () => {
+            this.tweens.add({
+              targets: this.enemyContainer,
+              y: y - 8,
+              duration: 1250,
+              ease: "Sine.easeInOut",
+              yoyo: true,
+              repeat: -1
+            });
+          }
+        });
+      }
+
+      playPlayerAttack(damage, isCrit = false, skillType = "strike", combo = 1, onComplete = null) {
+        if (!this.playerContainer || !this.enemyContainer) {
+          if (onComplete) onComplete();
+          return;
+        }
+        const startX = this.playerContainer.x;
+        const targetX = this.enemyContainer.x - 55;
+
+        this.tweens.add({
+          targets: this.playerContainer,
+          x: targetX,
+          duration: 210,
+          ease: "Power2",
+          onComplete: () => {
+            const fxColor = skillType === "burst" ? 0xf4c95d : isCrit ? 0xff4769 : 0x38e2ff;
+            const burst = this.add.circle(this.enemyContainer.x, this.enemyContainer.y, 12, fxColor, 0.85);
+            this.tweens.add({
+              targets: burst,
+              scale: skillType === "burst" ? 4.4 : 3,
+              alpha: 0,
+              duration: 320,
+              onComplete: () => burst.destroy()
+            });
+
+            this.tweens.add({
+              targets: this.enemyContainer,
+              x: this.enemyContainer.x + 14,
+              duration: 65,
+              yoyo: true,
+              repeat: 3
+            });
+
+            this.spawnFloatingText(this.enemyContainer.x, this.enemyContainer.y - 45, `${damage} DAMAGE!`, isCrit ? "#ff4769" : "#38e2ff", isCrit ? "21px" : "18px");
+            if (isCrit) {
+              this.spawnFloatingText(this.enemyContainer.x, this.enemyContainer.y - 70, "CRITICAL!", "#ffe699", "15px");
+            }
+            if (combo > 1) {
+              this.spawnFloatingText(this.playerContainer.x, this.playerContainer.y - 62, `COMBO x${combo}!`, "#2ee59d", "15px");
+            }
+
+            this.tweens.add({
+              targets: this.playerContainer,
+              x: startX,
+              duration: 240,
+              ease: "Power2",
+              onComplete: () => {
+                if (onComplete) onComplete();
+              }
+            });
+          }
+        });
+      }
+
+      playEnemyAttack(damage, shielded = false, onComplete = null) {
+        if (!this.playerContainer || !this.enemyContainer) {
+          if (onComplete) onComplete();
+          return;
+        }
+        const startX = this.enemyContainer.x;
+        const targetX = this.playerContainer.x + 55;
+
+        this.tweens.add({
+          targets: this.enemyContainer,
+          x: targetX,
+          duration: 220,
+          ease: "Power2",
+          onComplete: () => {
+            const hit = this.add.circle(this.playerContainer.x, this.playerContainer.y, 14, shielded ? 0x38e2ff : 0xff4769, 0.85);
+            this.tweens.add({
+              targets: hit,
+              scale: 3.1,
+              alpha: 0,
+              duration: 300,
+              onComplete: () => hit.destroy()
+            });
+
+            this.tweens.add({
+              targets: this.playerContainer,
+              x: this.playerContainer.x - 14,
+              duration: 65,
+              yoyo: true,
+              repeat: 3
+            });
+
+            const msg = shielded ? `-${damage} (SHIELD!)` : `-${damage} HP!`;
+            this.spawnFloatingText(this.playerContainer.x, this.playerContainer.y - 50, msg, shielded ? "#38e2ff" : "#ff4769", "18px");
+
+            this.tweens.add({
+              targets: this.enemyContainer,
+              x: startX,
+              duration: 240,
+              ease: "Power2",
+              onComplete: () => {
+                if (onComplete) onComplete();
+              }
+            });
+          }
+        });
+      }
+
+      playEnemyDefeat(onComplete = null) {
+        if (!this.enemyContainer) {
+          if (onComplete) onComplete();
+          return;
+        }
+        this.tweens.add({
+          targets: this.enemyContainer,
+          scale: 0,
+          alpha: 0,
+          angle: 180,
+          duration: 480,
+          ease: "Power2",
+          onComplete: () => {
+            if (onComplete) onComplete();
+          }
+        });
+      }
+
+      spawnFloatingText(x, y, message, color = "#ffffff", fontSize = "18px") {
+        const txt = this.add.text(x, y, message, {
+          fontFamily: "JetBrains Mono, monospace",
+          fontSize,
+          fontStyle: "bold",
+          color,
+          stroke: "#070b19",
+          strokeThickness: 4
+        }).setOrigin(0.5);
+
+        this.tweens.add({
+          targets: txt,
+          y: y - 46,
+          alpha: 0,
+          duration: 1050,
+          ease: "Cubic.easeOut",
+          onComplete: () => txt.destroy()
+        });
+      }
+    }
+
+    /* =========================================================
+       4. CORE GAME CONTROLLER & LOCALSTORAGE PERSISTENCE
+       ========================================================= */
+    const STORAGE_KEY = "matrix_chronicles_save_v1";
+
+    const STAGES_DATA = [
+      {
+        id: 1,
+        name: "STAGE 1: FOREST OF ADDITION",
+        theme: "forest",
+        topic: "add",
+        topicLabel: "Penjumlahan Matriks",
+        difficulty: "easy",
+        timeLimit: 30,
+        monster: { name: "MATRIX SLIME", type: "slime", maxHp: 320, atk: 120 },
+        rewardText: "Pecahan Core #1 (Addition Emerald) + 150 Bonus Stage",
+        story: [
+          { speaker: "ARCHIVIST LYRA", avatar: "🧙‍♀️", text: "Selamat datang di Matrix Realm, Guardian. Null Entity telah memecah Matrix Core menjadi lima bagian!" },
+          { speaker: "ARCHIVIST LYRA", avatar: "🧙‍♀️", text: "Di Forest of Addition, Matrix Slime menyerap energi penjumlahan. Satukan elemen seletak untuk menyerangnya!" },
+          { speaker: "GUARDIAN", avatar: "🛡️", text: "Siap! Aku akan menyusun setiap elemen matriks dengan tepat." }
+        ]
+      },
+      {
+        id: 2,
+        name: "STAGE 2: RUINS OF SUBTRACTION",
+        theme: "ruins",
+        topic: "sub",
+        topicLabel: "Pengurangan Matriks",
+        difficulty: "normal",
+        timeLimit: 25,
+        monster: { name: "SUBTRACTION WRAITH", type: "wraith", maxHp: 460, atk: 150 },
+        rewardText: "Pecahan Core #2 (Amethyst Prism) + 300 Bonus Stage",
+        story: [
+          { speaker: "GUARDIAN", avatar: "🛡️", text: "Reruntuhan ini dipenuhi bayangan pengurangan yang mengikis nilai elemen." },
+          { speaker: "SUBTRACTION WRAITH", avatar: "👻", text: "Hitung selisih dengan teliti... satu kesalahan tanda negatif akan membuka celah serangan bagiku!" }
+        ]
+      },
+      {
+        id: 3,
+        name: "STAGE 3: MULTIPLICATION ABYSS",
+        theme: "abyss",
+        topic: "mul",
+        topicLabel: "Perkalian Matriks",
+        difficulty: "normal",
+        timeLimit: 25,
+        monster: { name: "MULTIPLICATION GOLEM", type: "golem", maxHp: 600, atk: 180 },
+        rewardText: "Pecahan Core #3 (Crimson Gear) + 450 Bonus Stage",
+        story: [
+          { speaker: "ARCHIVIST LYRA", avatar: "🧙‍♀️", text: "Waspada! Multiplication Golem menjaga jurang perkalian. Ingat: Baris matriks A dikali Kolom matriks B!" },
+          { speaker: "MULTIPLICATION GOLEM", avatar: "🗿", text: "GRAAAH! BUKTIKAN PENGUASAAN PERKALIAN MATRIKSMU!" }
+        ]
+      },
+      {
+        id: 4,
+        name: "STAGE 4: CHAOS SANCTUARY",
+        theme: "sanctuary",
+        topic: "mixed",
+        topicLabel: "Campuran (Ordo 3×3)",
+        difficulty: "hard",
+        timeLimit: 20,
+        monster: { name: "CHAOS GUARDIAN", type: "chaos", maxHp: 750, atk: 210 },
+        rewardText: "Pecahan Core #4 (Sovereign Crest) + 600 Bonus Stage",
+        story: [
+          { speaker: "CHAOS GUARDIAN", avatar: "⚔️", text: "Hanya Guardian tangguh yang mampu menaklukkan matriks 3×3 saat waktu terus menipis!" },
+          { speaker: "GUARDIAN", avatar: "🛡️", text: "Fokus dan ketelitian akan menembus kekacauan ini!" }
+        ]
+      },
+      {
+        id: 5,
+        name: "STAGE 5: FINAL MATRIX CORE",
+        theme: "core",
+        topic: "boss",
+        topicLabel: "Final Boss: Operasi Kombinasi",
+        difficulty: "boss",
+        timeLimit: 15,
+        monster: { name: "NULL ENTITY", type: "boss", maxHp: 950, atk: 240 },
+        rewardText: "THE LAST DETERMINANT – Matrix Core Dipulihkan Sepenuhnya!",
+        story: [
+          { speaker: "NULL ENTITY", avatar: "👁️", text: "AKULAH KEHAMPAAN YANG MENGHAPUS DETERMINAN. MATRIX REALM AKAN RUNTUH MENJADI NOL!" },
+          { speaker: "ARCHIVIST LYRA", avatar: "🧙‍♀️", text: "Ini pertarungan terakhir! Null Entity memiliki 2 fase kekuatan. Manfaatkan Skill dan Bantuan sebaik mungkin!" },
+          { speaker: "GUARDIAN", avatar: "🛡️", text: "Selama perhitungan benar terus mengalir, Matrix Realm tidak akan pernah padam!" }
+        ]
+      }
+    ];
+
+    const MATERIAL_DATA = {
+      intro: `
+        <h3>1. Pengertian & Ordo Matriks</h3>
+        <p><strong>Matriks</strong> adalah susunan bilangan berbentuk persegi panjang yang diatur menurut <strong>baris</strong> (horizontal) dan <strong>kolom</strong> (vertikal).</p>
+        <div class="formula-box">Ordo Matriks = Banyak Baris (m) × Banyak Kolom (n) → ditulis A<sub>m×n</sub></div>
+        <p>Elemen pada baris ke-<em>i</em> dan kolom ke-<em>j</em> dilambangkan dengan <strong>a<sub>ij</sub></strong>.</p>
+      `,
+      add: `
+        <h3>2. Penjumlahan Matriks</h3>
+        <p>Dua matriks dapat dijumlahkan apabila memiliki <strong>ordo yang sama</strong>, dengan menjumlahkan setiap elemen seletak.</p>
+        <div class="formula-box">Jika C = A + B, maka c<sub>ij</sub> = a<sub>ij</sub> + b<sub>ij</sub></div>
+        <p><strong>Contoh:</strong> [2, 3; 1, 4] + [1, 2; 3, 1] = [3, 5; 4, 5].</p>
+      `,
+      sub: `
+        <h3>3. Pengurangan Matriks</h3>
+        <p>Dua matriks dapat dikurangkan apabila memiliki <strong>ordo yang sama</strong>, dengan mengurangkan elemen seletak.</p>
+        <div class="formula-box">Jika C = A − B, maka c<sub>ij</sub> = a<sub>ij</sub> − b<sub>ij</sub></div>
+        <p><strong>Catatan:</strong> Perhatikan tanda minus ganda seperti <code>4 − (−2) = 4 + 2 = 6</code>.</p>
+      `,
+      mul: `
+        <h3>4. Perkalian Matriks</h3>
+        <p>Perkalian <strong>A × B</strong> dilakukan dengan mengalikan setiap <strong>baris matriks A</strong> dengan <strong>kolom matriks B</strong> lalu menjumlahkannya.</p>
+        <div class="formula-box">c<sub>ij</sub> = (Baris ke-i dari A) • (Kolom ke-j dari B) = Σ a<sub>ik</sub> · b<sub>kj</sub></div>
+        <p><strong>Contoh:</strong> [1, 2; 3, 4] × [2, 0; 1, 3] = [1·2+2·1, 1·0+2·3; 3·2+4·1, 3·0+4·3] = [4, 6; 10, 12].</p>
+      `
+    };
+
+    class MatrixChroniclesApp {
+      constructor() {
+        this.sound = new ArcaneAudioEngine();
+        this.state = this.loadState();
+        this.phaserGame = null;
+        this.arenaScene = null;
+
+        this.battle = {
+          active: false,
+          stage: null,
+          playerHp: 1000,
+          playerMaxHp: 1000,
+          energy: 50,
+          maxEnergy: 100,
+          combo: 0,
+          shieldActive: false,
+          selectedSkill: "strike",
+          cooldowns: { strike: 0, burst: 0, shield: 0, time: 0 },
+          hintsRemaining: 3,
+          hintsUsedThisStage: 0,
+          enemyHp: 320,
+          enemyMaxHp: 320,
+          enemyPhase: 1,
+          currentQuestion: null,
+          timerSeconds: 30,
+          timerInterval: null,
+          turnLocked: false,
+          correctCount: 0,
+          wrongCount: 0,
+          answerMode: "choice"
+        };
+
+        this.practice = {
+          score: 0,
+          correct: 0,
+          total: 0,
+          answered: false
+        };
+
+        this.storyQueue = [];
+        this.storyIndex = 0;
+        this.storyCallback = null;
+
+        this.initDOM();
+        this.initPhaser();
+        this.syncUI();
+      }
+
+      getDefaultState() {
+        return {
+          version: 1,
+          playerName: "Aether",
+          totalScore: 0,
+          unlockedStage: 1,
+          clearedStages: [],
+          checkpointStage: 1,
+          settings: { bgmVol: 60, sfxVol: 80, gfx: "high", lang: "id" },
+          reflections: null
+        };
+      }
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return this.getDefaultState();
+          return { ...this.getDefaultState(), ...JSON.parse(raw) };
+        } catch (e) {
+          return this.getDefaultState();
+        }
+      }
+
+      saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+          this.syncUI();
+        } catch (e) {
+          console.warn("Save failed:", e);
+        }
+      }
+
+      syncUI() {
+        document.getElementById("hud-score").textContent = `PTS: ${this.state.totalScore}`;
+        document.getElementById("input-player-name").value = this.state.playerName;
+        document.getElementById("checkpoint-indicator").textContent = `Checkpoint: Stage ${this.state.checkpointStage}`;
+
+        const btnContinue = document.getElementById("btn-continue");
+        btnContinue.disabled = this.state.unlockedStage <= 1 && this.state.totalScore === 0 && this.state.clearedStages.length === 0;
+
+        document.getElementById("set-bgm-vol").value = this.state.settings.bgmVol;
+        document.getElementById("val-bgm").textContent = `${this.state.settings.bgmVol}%`;
+        document.getElementById("set-sfx-vol").value = this.state.settings.sfxVol;
+        document.getElementById("val-sfx").textContent = `${this.state.settings.sfxVol}%`;
+        document.getElementById("set-gfx").value = this.state.settings.gfx;
+        document.getElementById("set-lang").value = this.state.settings.lang;
+
+        this.sound.setVolumes(this.state.settings.bgmVol, this.state.settings.sfxVol);
+      }
+
+      initPhaser() {
+        const config = {
+          type: Phaser.AUTO,
+          parent: "phaser-container",
+          width: 800,
+          height: 240,
+          backgroundColor: "#080d20",
+          scale: {
+            mode: Phaser.Scale.RESIZE,
+            autoCenter: Phaser.Scale.CENTER_BOTH
+          },
+          scene: [BattleArenaScene]
+        };
+
+        this.phaserGame = new Phaser.Game(config);
+        this.phaserGame.events.once("ready", () => {
+          this.arenaScene = this.phaserGame.scene.getScene("BattleArenaScene");
+        });
+      }
+
+      showScreen(screenId) {
+        document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add("active");
+
+        const homeBtn = document.getElementById("btn-home-global");
+        if (screenId === "screen-menu") {
+          homeBtn.classList.add("hidden");
+          this.stopTimer();
+          this.sound.playBGM("menu");
+        } else {
+          homeBtn.classList.remove("hidden");
+        }
+
+        if (screenId === "screen-battle" && this.phaserGame) {
+          setTimeout(() => this.phaserGame.scale.refresh(), 60);
+        }
+      }
+
+      initDOM() {
+        const unlock = () => {
+          this.sound.init();
+          if (!this.sound.currentTrack) this.sound.playBGM("menu");
+          document.removeEventListener("pointerdown", unlock);
+        };
+        document.addEventListener("pointerdown", unlock);
+
+        document.getElementById("input-player-name").addEventListener("input", (e) => {
+          this.state.playerName = e.target.value.trim() || "Guardian";
+          this.saveState();
+        });
+
+        document.getElementById("btn-mute-global").addEventListener("click", () => {
+          this.sound.init();
+          const muted = this.sound.toggleMute();
+          document.getElementById("btn-mute-global").textContent = muted ? "🔇" : "🔊";
+        });
+
+        document.getElementById("btn-home-global").addEventListener("click", () => {
+          this.battle.active = false;
+          this.stopTimer();
+          this.showScreen("screen-menu");
+        });
+
+        document.getElementById("btn-new-game").addEventListener("click", () => {
+          this.sound.init();
+          this.state.playerName = document.getElementById("input-player-name").value.trim() || "Guardian";
+          this.state.checkpointStage = 1;
+          this.saveState();
+          this.launchStageWithStory(1);
+        });
+
+        document.getElementById("btn-continue").addEventListener("click", () => {
+          this.sound.init();
+          this.renderStageSelect();
+          this.showScreen("screen-stages");
+          this.sound.playBGM("explore");
+        });
+
+        document.getElementById("btn-objectives").addEventListener("click", () => this.showScreen("screen-objectives"));
+        document.getElementById("btn-material").addEventListener("click", () => {
+          this.renderMaterial("intro");
+          this.showScreen("screen-material");
+        });
+        document.getElementById("btn-practice").addEventListener("click", () => {
+          this.loadPracticeQuestion();
+          this.showScreen("screen-practice");
+        });
+        document.getElementById("btn-reflection").addEventListener("click", () => {
+          this.loadSavedReflection();
+          this.showScreen("screen-reflection");
+        });
+        document.getElementById("btn-settings").addEventListener("click", () => this.showScreen("screen-settings"));
+
+        document.querySelectorAll(".close-screen-btn").forEach(btn => {
+          btn.addEventListener("click", () => this.showScreen(btn.dataset.target || "screen-menu"));
+        });
+
+        document.querySelectorAll(".mat-tab").forEach(tab => {
+          tab.addEventListener("click", () => {
+            document.querySelectorAll(".mat-tab").forEach(t => t.classList.remove("active"));
+            tab.classList.add("active");
+            this.renderMaterial(tab.dataset.mat);
+          });
+        });
+
+        document.getElementById("btn-practice-new").addEventListener("click", () => this.loadPracticeQuestion());
+        document.getElementById("practice-topic").addEventListener("change", () => this.loadPracticeQuestion());
+        document.getElementById("practice-diff").addEventListener("change", () => this.loadPracticeQuestion());
+
+        document.getElementById("btn-story-next").addEventListener("click", () => this.advanceStory());
+        document.getElementById("btn-story-skip").addEventListener("click", () => {
+          if (this.storyCallback) this.storyCallback();
+        });
+
+        document.querySelectorAll(".skill-btn").forEach(btn => {
+          btn.addEventListener("click", () => this.handleSkillClick(btn.dataset.skill));
+        });
+
+        document.getElementById("btn-hint-clue").addEventListener("click", () => this.useHint("clue"));
+        document.getElementById("btn-hint-formula").addEventListener("click", () => this.useHint("formula"));
+        document.getElementById("btn-hint-elim").addEventListener("click", () => this.useHint("elim"));
+
+        document.getElementById("tab-choice-mode").addEventListener("click", () => this.setAnswerMode("choice"));
+        document.getElementById("tab-input-mode").addEventListener("click", () => this.setAnswerMode("input"));
+        document.getElementById("btn-submit-matrix").addEventListener("click", () => this.submitDirectMatrixAnswer());
+
+        document.getElementById("btn-next-turn").addEventListener("click", () => {
+          document.getElementById("feedback-overlay").classList.add("hidden");
+          this.proceedAfterFeedback();
+        });
+
+        document.getElementById("reflection-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          this.state.reflections = {
+            q1: document.getElementById("ref-q1").value,
+            q2: document.getElementById("ref-q2").value,
+            q3: document.getElementById("ref-q3").value,
+            q4: document.getElementById("ref-q4").value,
+            q5: document.getElementById("ref-q5").value
+          };
+          this.saveState();
+          const msg = document.getElementById("ref-saved-msg");
+          msg.classList.remove("hidden");
+          setTimeout(() => msg.classList.add("hidden"), 3000);
+        });
+
+        document.getElementById("set-bgm-vol").addEventListener("input", (e) => {
+          this.state.settings.bgmVol = Number(e.target.value);
+          this.saveState();
+        });
+        document.getElementById("set-sfx-vol").addEventListener("input", (e) => {
+          this.state.settings.sfxVol = Number(e.target.value);
+          this.saveState();
+        });
+        document.getElementById("set-gfx").addEventListener("change", (e) => {
+          this.state.settings.gfx = e.target.value;
+          this.saveState();
+        });
+        document.getElementById("set-lang").addEventListener("change", (e) => {
+          this.state.settings.lang = e.target.value;
+          this.saveState();
+        });
+
+        let resetConfirmArmed = false;
+        document.getElementById("btn-reset-progress").addEventListener("click", () => {
+          const statusEl = document.getElementById("reset-status-msg");
+          if (!resetConfirmArmed) {
+            resetConfirmArmed = true;
+            statusEl.textContent = "Klik RESET DATA sekali lagi untuk mengonfirmasi penghapusan progres.";
+            statusEl.classList.remove("hidden");
+            setTimeout(() => {
+              resetConfirmArmed = false;
+            }, 4000);
+            return;
+          }
+          resetConfirmArmed = false;
+          localStorage.removeItem(STORAGE_KEY);
+          this.state = this.getDefaultState();
+          this.saveState();
+          statusEl.textContent = "✓ Seluruh progres permainan telah direset.";
+          statusEl.classList.remove("hidden");
+        });
+      }
+
+      renderStageSelect() {
+        const container = document.getElementById("stage-list");
+        container.innerHTML = "";
+        STAGES_DATA.forEach(st => {
+          const unlocked = st.id <= this.state.unlockedStage;
+          const cleared = this.state.clearedStages.includes(st.id);
+          const card = document.createElement("div");
+          card.className = `stage-card ${unlocked ? "" : "locked"} ${cleared ? "cleared" : ""}`;
+          card.innerHTML = `
+            <div>
+              <h3>${st.name}</h3>
+              <p>Materi: <strong>${st.topicLabel}</strong></p>
+              <p>Musuh: ${st.monster.name} (HP ${st.monster.maxHp})</p>
+              <p>Waktu: ${st.timeLimit} detik/soal</p>
+            </div>
+            <button class="rpg-btn ${unlocked ? "primary" : ""} small" ${unlocked ? "" : "disabled"}>
+              ${cleared ? "MAIN ULANG ↻" : unlocked ? "MASUKI STAGE ⚔️" : "TERKUNCI 🔒"}
+            </button>
+          `;
+          if (unlocked) {
+            card.querySelector("button").addEventListener("click", () => this.launchStageWithStory(st.id));
+          }
+          container.appendChild(card);
+        });
+      }
+
+      launchStageWithStory(stageId) {
+        const stage = STAGES_DATA.find(s => s.id === stageId) || STAGES_DATA[0];
+        this.storyQueue = stage.story;
+        this.storyIndex = 0;
+        this.storyCallback = () => this.startBattle(stage);
+
+        document.getElementById("story-chapter").textContent = stage.name;
+        this.showScreen("screen-story");
+        this.sound.playBGM("explore");
+        this.renderStoryLine();
+      }
+
+      renderStoryLine() {
+        const item = this.storyQueue[this.storyIndex];
+        if (!item) {
+          if (this.storyCallback) this.storyCallback();
+          return;
+        }
+        document.getElementById("story-avatar").textContent = item.avatar;
+        document.getElementById("story-speaker").textContent = item.speaker;
+        document.getElementById("story-text").textContent = item.text;
+      }
+
+      advanceStory() {
+        this.storyIndex++;
+        if (this.storyIndex >= this.storyQueue.length) {
+          if (this.storyCallback) this.storyCallback();
+        } else {
+          this.renderStoryLine();
+        }
+      }
+
+      startBattle(stage) {
+        this.battle = {
+          active: true,
+          stage,
+          playerHp: 1000,
+          playerMaxHp: 1000,
+          energy: 50,
+          maxEnergy: 100,
+          combo: 0,
+          shieldActive: false,
+          selectedSkill: "strike",
+          cooldowns: { strike: 0, burst: 0, shield: 0, time: 0 },
+          hintsRemaining: 3,
+          hintsUsedThisStage: 0,
+          enemyHp: stage.monster.maxHp,
+          enemyMaxHp: stage.monster.maxHp,
+          enemyPhase: 1,
+          currentQuestion: null,
+          timerSeconds: stage.timeLimit,
+          timerInterval: null,
+          turnLocked: false,
+          correctCount: 0,
+          wrongCount: 0,
+          answerMode: "choice"
+        };
+
+        this.showScreen("screen-battle");
+        this.sound.playBGM(stage.id === 5 ? "boss" : "battle");
+
+        if (this.arenaScene) {
+          this.arenaScene.configureStage(stage.theme, stage.monster.type, this.state.settings.gfx);
+        }
+
+        document.getElementById("battle-player-name").textContent = this.state.playerName.toUpperCase();
+        document.getElementById("battle-stage-label").textContent = `STAGE ${stage.id}`;
+        document.getElementById("battle-enemy-name").textContent = stage.monster.name;
+        document.getElementById("enemy-atk-text").textContent = stage.monster.atk;
+        document.getElementById("enemy-topic-text").textContent = stage.topicLabel;
+
+        this.updateBattleHUD();
+        this.startNewTurn();
+      }
+
+      updateBattleHUD() {
+        const b = this.battle;
+        document.getElementById("player-hp-fill").style.width = `${Math.max(0, (b.playerHp / b.playerMaxHp) * 100)}%`;
+        document.getElementById("player-hp-text").textContent = `${Math.max(0, b.playerHp)} / ${b.playerMaxHp}`;
+
+        document.getElementById("enemy-hp-fill").style.width = `${Math.max(0, (b.enemyHp / b.enemyMaxHp) * 100)}%`;
+        document.getElementById("enemy-hp-text").textContent = `${Math.max(0, b.enemyHp)} / ${b.enemyMaxHp}`;
+
+        document.getElementById("player-energy-fill").style.width = `${Math.min(100, (b.energy / b.maxEnergy) * 100)}%`;
+        document.getElementById("player-energy-text").textContent = `EN: ${b.energy} / ${b.maxEnergy}`;
+
+        const mult = (1 + b.combo * 0.15).toFixed(2);
+        document.getElementById("battle-combo-badge").textContent = `COMBO x${mult}`;
+        document.getElementById("battle-enemy-phase").textContent = `FASE ${b.enemyPhase}`;
+
+        document.getElementById("player-buffs").innerHTML = b.shieldActive
+          ? `<span class="buff-pill">🛡️ Calc Shield (-60% DMG)</span>`
+          : "";
+
+        document.getElementById("hints-left").textContent = b.hintsRemaining;
+        const noHints = b.hintsRemaining <= 0;
+        document.getElementById("btn-hint-clue").disabled = noHints;
+        document.getElementById("btn-hint-formula").disabled = noHints;
+        document.getElementById("btn-hint-elim").disabled = noHints || b.answerMode !== "choice";
+
+        const costs = { strike: 0, burst: 50, shield: 30, time: 25 };
+        document.querySelectorAll(".skill-btn").forEach(btn => {
+          const sk = btn.dataset.skill;
+          btn.classList.toggle("active-skill", b.selectedSkill === sk);
+          const cd = b.cooldowns[sk];
+          btn.disabled = b.energy < costs[sk] || cd > 0;
+          btn.querySelector(".sk-cost").textContent = cd > 0 ? `CD: ${cd}` : `${costs[sk]} EN`;
+        });
+
+        const skillDesc = b.selectedSkill === "burst"
+          ? "Serangan: Determinant Burst (2.2× DMG)"
+          : "Serangan: Matrix Strike (1.0× DMG)";
+        document.getElementById("q-skill-indicator").textContent = skillDesc;
+      }
+
+      handleSkillClick(skillKey) {
+        if (this.battle.turnLocked) return;
+        const b = this.battle;
+
+        if (skillKey === "strike" || skillKey === "burst") {
+          if (skillKey === "burst" && (b.energy < 50 || b.cooldowns.burst > 0)) return;
+          b.selectedSkill = skillKey;
+          this.sound.playSkill();
+          this.updateBattleHUD();
+        } else if (skillKey === "shield") {
+          if (b.energy < 30 || b.cooldowns.shield > 0 || b.shieldActive) return;
+          b.energy -= 30;
+          b.cooldowns.shield = 2;
+          b.shieldActive = true;
+          this.sound.playSkill();
+          if (this.arenaScene && this.arenaScene.playerContainer) {
+            this.arenaScene.spawnFloatingText(this.arenaScene.playerContainer.x, this.arenaScene.playerContainer.y - 60, "CALCULATION SHIELD!", "#38e2ff", "15px");
+          }
+          this.updateBattleHUD();
+        } else if (skillKey === "time") {
+          if (b.energy < 25 || b.cooldowns.time > 0) return;
+          b.energy -= 25;
+          b.cooldowns.time = 2;
+          b.timerSeconds += 15;
+          document.getElementById("battle-timer").textContent = b.timerSeconds;
+          this.sound.playSkill();
+          if (this.arenaScene && this.arenaScene.playerContainer) {
+            this.arenaScene.spawnFloatingText(this.arenaScene.playerContainer.x, this.arenaScene.playerContainer.y - 60, "+15 DETIK!", "#ffe699", "15px");
+          }
+          this.updateBattleHUD();
+        }
+      }
+
+      useHint(type) {
+        const b = this.battle;
+        if (b.turnLocked || b.hintsRemaining <= 0 || !b.currentQuestion) return;
+
+        b.hintsRemaining--;
+        b.hintsUsedThisStage++;
+        this.sound.playSkill();
+
+        const banner = document.getElementById("q-hint-banner");
+        banner.classList.remove("hidden");
+
+        if (type === "clue") {
+          banner.textContent = `💡 CLUE: ${b.currentQuestion.clue}`;
+        } else if (type === "formula") {
+          banner.textContent = `📐 RUMUS: ${b.currentQuestion.formula}`;
+        } else if (type === "elim") {
+          const cards = Array.from(document.querySelectorAll("#choice-options-grid .option-card"));
+          let eliminatedCount = 0;
+          cards.forEach(card => {
+            if (card.dataset.correct !== "true" && eliminatedCount < 2 && !card.classList.contains("eliminated")) {
+              card.classList.add("eliminated");
+              eliminatedCount++;
+            }
+          });
+          banner.textContent = "✂️ ELIMINASI: 2 pilihan jawaban yang salah telah disingkirkan!";
+        }
+
+        this.updateBattleHUD();
+      }
+
+      startNewTurn() {
+        const b = this.battle;
+        b.turnLocked = false;
+
+        Object.keys(b.cooldowns).forEach(k => {
+          if (b.cooldowns[k] > 0) b.cooldowns[k]--;
+        });
+
+        if (b.selectedSkill === "burst" && b.energy < 50) {
+          b.selectedSkill = "strike";
+        }
+
+        const diff = (b.stage.id === 5 && b.enemyPhase === 2) ? "boss" : b.stage.difficulty;
+        b.currentQuestion = MatrixEngine.generateQuestion(b.stage.topic, diff);
+
+        document.getElementById("q-type-badge").textContent = b.currentQuestion.topicLabel;
+        document.getElementById("q-prompt-text").textContent = b.currentQuestion.prompt;
+        document.getElementById("q-matrices-view").innerHTML = b.currentQuestion.matricesHTML;
+
+        const hintBanner = document.getElementById("q-hint-banner");
+        hintBanner.classList.add("hidden");
+        hintBanner.textContent = "";
+
+        this.renderQuestionAnswers(b.currentQuestion);
+        this.updateBattleHUD();
+        this.startTimer(b.stage.timeLimit);
+      }
+
+      setAnswerMode(mode) {
+        this.battle.answerMode = mode;
+        document.getElementById("tab-choice-mode").classList.toggle("active", mode === "choice");
+        document.getElementById("tab-input-mode").classList.toggle("active", mode === "input");
+        document.getElementById("choice-options-grid").classList.toggle("hidden", mode !== "choice");
+        document.getElementById("matrix-input-area").classList.toggle("hidden", mode !== "input");
+        this.updateBattleHUD();
+      }
+
+      renderQuestionAnswers(q) {
+        const grid = document.getElementById("choice-options-grid");
+        grid.innerHTML = "";
+        q.options.forEach(optMatrix => {
+          const isCorrect = MatrixEngine.matricesEqual(optMatrix, q.answer);
+          const btn = document.createElement("button");
+          btn.className = "option-card";
+          btn.dataset.correct = isCorrect ? "true" : "false";
+          btn.innerHTML = MatrixEngine.renderMatrixHTML(optMatrix);
+          btn.addEventListener("click", () => this.evaluatePlayerAnswer(isCorrect));
+          grid.appendChild(btn);
+        });
+
+        const rows = q.answer.length;
+        const cols = q.answer[0].length;
+        const inputGrid = document.getElementById("matrix-input-grid");
+        inputGrid.style.gridTemplateColumns = `repeat(${cols}, 54px)`;
+        inputGrid.innerHTML = "";
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const inp = document.createElement("input");
+            inp.type = "number";
+            inp.inputMode = "numeric";
+            inp.className = "matrix-cell-input";
+            inp.dataset.r = r;
+            inp.dataset.c = c;
+            inp.placeholder = "0";
+            inputGrid.appendChild(inp);
+          }
+        }
+      }
+
+      submitDirectMatrixAnswer() {
+        if (this.battle.turnLocked || !this.battle.currentQuestion) return;
+        const q = this.battle.currentQuestion;
+        const rows = q.answer.length;
+        const cols = q.answer[0].length;
+        const userMatrix = Array.from({ length: rows }, () => Array(cols).fill(0));
+        const inputs = Array.from(document.querySelectorAll("#matrix-input-grid .matrix-cell-input"));
+
+        for (const inp of inputs) {
+          if (inp.value.trim() === "") {
+            inp.focus();
+            return;
+          }
+          userMatrix[Number(inp.dataset.r)][Number(inp.dataset.c)] = Number(inp.value);
+        }
+
+        this.evaluatePlayerAnswer(MatrixEngine.matricesEqual(userMatrix, q.answer));
+      }
+
+      startTimer(seconds) {
+        this.stopTimer();
+        this.battle.timerSeconds = seconds;
+        const valEl = document.getElementById("battle-timer");
+        const boxEl = document.getElementById("timer-box");
+        valEl.textContent = seconds;
+        boxEl.classList.remove("danger");
+
+        this.battle.timerInterval = setInterval(() => {
+          if (!this.battle.active || this.battle.turnLocked) return;
+          this.battle.timerSeconds--;
+          valEl.textContent = Math.max(0, this.battle.timerSeconds);
+          if (this.battle.timerSeconds <= 5) boxEl.classList.add("danger");
+
+          if (this.battle.timerSeconds <= 0) {
+            this.stopTimer();
+            this.handleTurnFailure("WAKTU HABIS!");
+          }
+        }, 1000);
+      }
+
+      stopTimer() {
+        if (this.battle.timerInterval) {
+          clearInterval(this.battle.timerInterval);
+          this.battle.timerInterval = null;
+        }
+      }
+
+      evaluatePlayerAnswer(isCorrect) {
+        if (this.battle.turnLocked) return;
+        this.stopTimer();
+        if (isCorrect) {
+          this.handleTurnSuccess();
+        } else {
+          this.handleTurnFailure("JAWABAN KURANG TEPAT!");
+        }
+      }
+
+      handleTurnSuccess() {
+        const b = this.battle;
+        b.turnLocked = true;
+        b.correctCount++;
+        b.combo++;
+
+        const baseDamage = 150;
+        const comboMult = 1 + (b.combo - 1) * 0.15;
+        const isBurst = b.selectedSkill === "burst" && b.energy >= 50;
+        const skillMult = isBurst ? 2.2 : 1.0;
+
+        if (isBurst) {
+          b.energy -= 50;
+          b.cooldowns.burst = 2;
+          b.selectedSkill = "strike";
+        } else {
+          b.energy = Math.min(b.maxEnergy, b.energy + 25);
+        }
+
+        const isCrit = Math.random() < 0.25;
+        const critMult = isCrit ? 1.5 : 1.0;
+        const finalDamage = Math.round(baseDamage * comboMult * skillMult * critMult);
+        b.enemyHp = Math.max(0, b.enemyHp - finalDamage);
+
+        const noHintBonus = b.hintsUsedThisStage === 0 ? 50 : 0;
+        const gainedPts = 100 + noHintBonus + (b.combo - 1) * 15;
+        this.state.totalScore += gainedPts;
+        this.saveState();
+
+        this.sound.playCorrect();
+        this.sound.playAttack();
+        this.updateBattleHUD();
+
+        if (b.stage.id === 5 && b.enemyPhase === 1 && b.enemyHp > 0 && b.enemyHp <= b.enemyMaxHp * 0.5) {
+          b.enemyPhase = 2;
+          document.getElementById("enemy-atk-text").textContent = b.stage.monster.atk + 50;
+        }
+
+        const afterAnim = () => {
+          this.openFeedbackModal(
+            true,
+            isBurst ? "DETERMINANT BURST!" : "SERANGAN BERHASIL!",
+            `Kamu memberikan ${finalDamage} Damage${isCrit ? " (CRITICAL!)" : ""} dan mendapatkan +${gainedPts} Poin!`,
+            b.currentQuestion.explanation
+          );
+        };
+
+        if (this.arenaScene) {
+          this.arenaScene.playPlayerAttack(finalDamage, isCrit, isBurst ? "burst" : "strike", b.combo, afterAnim);
+        } else {
+          afterAnim();
+        }
+      }
+
+      handleTurnFailure(reasonTitle) {
+        const b = this.battle;
+        b.turnLocked = true;
+        b.wrongCount++;
+        b.combo = 0;
+
+        // Enemy attacks ONLY on wrong answer or timeout
+        const rawAtk = b.stage.monster.atk + (b.enemyPhase === 2 ? 50 : 0);
+        const actualDamage = b.shieldActive ? Math.round(rawAtk * 0.4) : rawAtk;
+        const wasShielded = b.shieldActive;
+        b.shieldActive = false;
+
+        b.playerHp = Math.max(0, b.playerHp - actualDamage);
+        this.sound.playWrong();
+        this.updateBattleHUD();
+
+        const afterAnim = () => {
+          this.openFeedbackModal(
+            false,
+            reasonTitle,
+            `${b.stage.monster.name} menyerang balik! Kamu menerima ${actualDamage} Damage${wasShielded ? " (Ditahan Calc Shield)" : ""}.`,
+            b.currentQuestion.explanation
+          );
+        };
+
+        if (this.arenaScene) {
+          this.arenaScene.playEnemyAttack(actualDamage, wasShielded, afterAnim);
+        } else {
+          afterAnim();
+        }
+      }
+
+      openFeedbackModal(isCorrect, title, summary, explanation) {
+        const statusEl = document.getElementById("feedback-status");
+        statusEl.textContent = title;
+        statusEl.className = `feedback-status ${isCorrect ? "correct" : "wrong"}`;
+        document.getElementById("feedback-summary").textContent = summary;
+        document.getElementById("feedback-explanation").textContent = explanation;
+        document.getElementById("feedback-overlay").classList.remove("hidden");
+      }
+
+      proceedAfterFeedback() {
+        const b = this.battle;
+        if (b.enemyHp <= 0) {
+          b.active = false;
+          this.sound.playVictory();
+          if (this.arenaScene) {
+            this.arenaScene.playEnemyDefeat(() => this.handleStageVictory());
+          } else {
+            this.handleStageVictory();
+          }
+          return;
+        }
+
+        if (b.playerHp <= 0) {
+          b.active = false;
+          this.sound.playDefeat();
+          this.handleStageDefeat();
+          return;
+        }
+
+        this.startNewTurn();
+      }
+
+      handleStageVictory() {
+        const b = this.battle;
+        const stageId = b.stage.id;
+        const stageBonus = stageId * 150 + (stageId === 5 ? 1000 : 0);
+        this.state.totalScore += stageBonus;
+
+        if (!this.state.clearedStages.includes(stageId)) {
+          this.state.clearedStages.push(stageId);
+        }
+        if (stageId < STAGES_DATA.length) {
+          this.state.unlockedStage = Math.max(this.state.unlockedStage, stageId + 1);
+          this.state.checkpointStage = stageId + 1;
+        } else {
+          this.state.checkpointStage = 5;
+        }
+        this.saveState();
+
+        const totalAnswered = b.correctCount + b.wrongCount;
+        const accuracy = totalAnswered > 0 ? Math.round((b.correctCount / totalAnswered) * 100) : 100;
+
+        const banner = document.getElementById("result-banner");
+        banner.textContent = stageId === 5 ? "THE LAST DETERMINANT!" : "STAGE CLEARED!";
+        banner.className = "result-banner victory";
+
+        document.getElementById("result-title").textContent = b.stage.name;
+        document.getElementById("result-subtitle").textContent = `${b.stage.monster.name} berhasil dikalahkan! (+${stageBonus} Bonus Stage)`;
+        document.getElementById("res-score").textContent = this.state.totalScore;
+        document.getElementById("res-correct").textContent = `${b.correctCount} / ${totalAnswered}`;
+        document.getElementById("res-accuracy").textContent = `${accuracy}%`;
+        document.getElementById("res-hints").textContent = `${b.hintsUsedThisStage} / 3`;
+        document.getElementById("result-reward-box").textContent = `🎁 Reward: ${b.stage.rewardText}`;
+
+        const btnPrimary = document.getElementById("btn-result-primary");
+        if (stageId < STAGES_DATA.length) {
+          btnPrimary.textContent = `LANJUT KE STAGE ${stageId + 1} ▸`;
+          btnPrimary.onclick = () => this.launchStageWithStory(stageId + 1);
+        } else {
+          btnPrimary.textContent = "BUKA REFLEKSI PEMBELAJARAN 🪞";
+          btnPrimary.onclick = () => {
+            this.loadSavedReflection();
+            this.showScreen("screen-reflection");
+          };
+        }
+
+        document.getElementById("btn-result-retry").onclick = () => this.startBattle(b.stage);
+        document.getElementById("btn-result-menu").onclick = () => this.showScreen("screen-menu");
+
+        this.showScreen("screen-result");
+      }
+
+      handleStageDefeat() {
+        const b = this.battle;
+        const totalAnswered = b.correctCount + b.wrongCount;
+        const accuracy = totalAnswered > 0 ? Math.round((b.correctCount / totalAnswered) * 100) : 0;
+
+        const banner = document.getElementById("result-banner");
+        banner.textContent = "GUARDIAN FALLEN";
+        banner.className = "result-banner defeat";
+
+        document.getElementById("result-title").textContent = "Energi Matrix Terkuras";
+        document.getElementById("result-subtitle").textContent = "Periksa kembali langkah perhitungan matriks dan coba lagi!";
+        document.getElementById("res-score").textContent = this.state.totalScore;
+        document.getElementById("res-correct").textContent = `${b.correctCount} / ${totalAnswered}`;
+        document.getElementById("res-accuracy").textContent = `${accuracy}%`;
+        document.getElementById("res-hints").textContent = `${b.hintsUsedThisStage} / 3`;
+        document.getElementById("result-reward-box").textContent = `📍 Checkpoint Terakhir: Stage ${this.state.checkpointStage}`;
+
+        const btnPrimary = document.getElementById("btn-result-primary");
+        btnPrimary.textContent = "ULANGI STAGE INI ⚔️";
+        btnPrimary.onclick = () => this.startBattle(b.stage);
+
+        document.getElementById("btn-result-retry").onclick = () => this.launchStageWithStory(this.state.checkpointStage);
+        document.getElementById("btn-result-menu").onclick = () => this.showScreen("screen-menu");
+
+        this.showScreen("screen-result");
+      }
+
+      renderMaterial(key) {
+        document.getElementById("material-content").innerHTML = MATERIAL_DATA[key] || MATERIAL_DATA.intro;
+      }
+
+      loadPracticeQuestion() {
+        const topic = document.getElementById("practice-topic").value;
+        const diff = document.getElementById("practice-diff").value;
+        const q = MatrixEngine.generateQuestion(topic, diff);
+
+        this.practice.answered = false;
+        document.getElementById("practice-prompt").textContent = `[${q.topicLabel}] ${q.prompt}`;
+        document.getElementById("practice-matrices").innerHTML = q.matricesHTML;
+
+        const expEl = document.getElementById("practice-explanation");
+        expEl.classList.add("hidden");
+        expEl.textContent = "";
+
+        const grid = document.getElementById("practice-options");
+        grid.innerHTML = "";
+        q.options.forEach(optMatrix => {
+          const isCorrect = MatrixEngine.matricesEqual(optMatrix, q.answer);
+          const btn = document.createElement("button");
+          btn.className = "option-card";
+          btn.innerHTML = MatrixEngine.renderMatrixHTML(optMatrix);
+          btn.addEventListener("click", () => {
+            if (this.practice.answered) return;
+            this.practice.answered = true;
+            this.practice.total++;
+            if (isCorrect) {
+              this.practice.correct++;
+              this.practice.score += 100;
+              btn.style.borderColor = "#2ee59d";
+              this.sound.playCorrect();
+            } else {
+              btn.style.borderColor = "#ff4769";
+              this.sound.playWrong();
+            }
+
+            document.getElementById("practice-score").textContent = this.practice.score;
+            document.getElementById("practice-correct").textContent = this.practice.correct;
+            document.getElementById("practice-total").textContent = this.practice.total;
+
+            expEl.textContent = (isCorrect ? "✓ BENAR!\n\n" : "✕ KURANG TEPAT!\n\n") + q.explanation;
+            expEl.classList.remove("hidden");
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      loadSavedReflection() {
+        if (!this.state.reflections) return;
+        document.getElementById("ref-q1").value = this.state.reflections.q1 || "";
+        document.getElementById("ref-q2").value = this.state.reflections.q2 || "Penjumlahan Matriks";
+        document.getElementById("ref-q3").value = this.state.reflections.q3 || "Perkalian Matriks";
+        document.getElementById("ref-q4").value = this.state.reflections.q4 || "";
+        document.getElementById("ref-q5").value = this.state.reflections.q5 || "Sangat Membantu";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      window.matrixApp = new MatrixChroniclesApp();
+    });
+  </script>
+</body>
+</html>
